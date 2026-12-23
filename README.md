@@ -59,6 +59,7 @@ The full directive is in [`STRATEGY.md`](STRATEGY.md). The same rules are writte
 | [`strategy/pseudocode.md`](strategy/pseudocode.md) | The decision loop, line by line. |
 | [`strategy/arithmetic.md`](strategy/arithmetic.md) | The formulas, with a worked example. |
 | [`strategy/flow.md`](strategy/flow.md) | The decision as a flow chart. |
+| [`flow.json`](flow.json) | The same flow chart as data, drawn by Flusso Community. |
 | [`flusso.json`](flusso.json) | The manifest Flusso Community reads to list this repository. |
 | [`evidence/`](evidence/) | Trade records. Empty for now. |
 

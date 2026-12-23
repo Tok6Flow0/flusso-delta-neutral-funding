@@ -29,6 +29,7 @@
   },
   "decision": "rules",
   "prompt": "STRATEGY.md",
+  "flow": "flow.json",
   "views": {
     "rules": "strategy/rules.md",
     "pseudocode": "strategy/pseudocode.md",
