@@ -2,7 +2,7 @@
   "schema": "flusso.strategy/v1",
   "name": "Delta Neutral Funding",
   "summary": "Hold the same perpetual long on one exchange and short on another, and keep the funding paid between them.",
-  "kind": "strategy",
+  "kind": "prompt",
   "version": "1.0.0",
   "markets": [
     "crypto-perpetuals"
