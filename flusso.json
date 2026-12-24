@@ -1,9 +1,9 @@
 {
   "schema": "flusso.strategy/v1",
   "name": "Delta Neutral Funding",
-  "summary": "Hold the same perpetual long on one exchange and short on another, and keep the funding paid between them.",
+  "summary": "Trade equal-notional perpetuals on two exchanges when the funding spread clears round-trip costs.",
   "kind": "prompt",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "markets": [
     "crypto-perpetuals"
   ],
@@ -35,7 +35,8 @@
     "rules": "strategy/rules.md",
     "pseudocode": "strategy/pseudocode.md",
     "arithmetic": "strategy/arithmetic.md",
-    "flow": "strategy/flow.md"
+    "flow": "strategy/flow.md",
+    "pine": "strategy/indicator.pine"
   },
   "evidence": [],
   "author": {

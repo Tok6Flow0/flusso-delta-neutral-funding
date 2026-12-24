@@ -9,80 +9,54 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-5b5347?style=flat-square"></a>
 </p>
 
-This repository is the whole strategy: the prompt an AI follows, the rules behind it, the arithmetic, and the decision flow. Nothing is held back inside Flusso. Read it, run it with any agent, or fork it and change it.
+# Delta Neutral Funding
 
-| | |
+Perpetuals on two exchanges can pay different funding rates for the same underlying. Buy where hourly funding is lower and sell where it is higher. Test the projected receipts against the cost of four trades, then size both legs to the same exposure.
+
+A rate of 0.04% paid every eight hours is 0.005% per hour. A rate of 0.01% paid hourly is twice as large on the same clock. Always use the instrument’s current payout interval.
+
+## Trading rules
+
+| Step | Decision |
 | --- | --- |
-| Tier | **Prompt.** A directive, with no trade record attached. [What the tiers mean](https://flusso.stream/how-it-works#community) |
-| Market | Crypto perpetual futures |
-| Reads | Gate, Bybit, Crypto.com, Kraken, KuCoin, OKX, Vest, and MEXC |
-| Trades | Gate, Bybit, Crypto.com, Kraken, KuCoin, and OKX |
-| Decision | Fixed rules. An AI or a script can follow them and reach the same answer. |
+| **Scope** | Same underlying, opposite perpetual positions on different eligible exchanges. |
+| **Screen** | Check hourly funding, scheduled payments, sign changes, volume, open interest and depth. Require fewer than six flips per earning leg in 24 hours. |
+| **Entry** | Require a simple annualized net one-day projection of at least 25%, using a round-trip cost floor of 0.20% of one leg. Rank by net carry. |
+| **Size** | Cap each leg at 5% of unused strategy allocation. Reduce both to match exposure within funded depth, lot sizes and risk limits. |
+| **Orders** | Submit the low-rate buy and high-rate sell together as independent limit orders. |
+| **Mismatch** | Cancel remaining quantities. Close unmatched exposure reduce-only immediately. Unwind both if a smaller valid hedge cannot be formed. |
+| **Exit** | Close both on a nonpositive gap, excess drift, venue degradation, a required risk exit or seven days from first fill. |
 
-## The idea
+## Run the procedure
 
-Perpetual futures have no expiry, so exchanges keep their price near spot with a funding payment. When the contract trades above spot, longs pay shorts. When it trades below, shorts pay longs. The payment is made every 1, 4, or 8 hours, depending on the exchange.
+1. Open [Delta Neutral Funding in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-delta-neutral-funding) and fork version 2.0.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
+2. Select the account and execution mode. Confirm the strategy allocation, venue permissions, cadence and risk limits. Validate the draft and check the runner supports both legs and reduce-only closes.
+3. On a qualifying run, check the order receipt against actual fills. The procedure uses the active execution route. Loading the document leaves account permissions unchanged.
 
-The same coin often carries a different funding rate on two exchanges at the same moment. This strategy buys the perpetual where funding is lower and sells it where funding is higher, in equal size. Price moves cancel between the two legs. What is left is the funding gap, paid at every interval for as long as the gap holds.
+## TradingView
 
-The work is in deciding which gaps are worth taking. A gap has to be stable enough to outlast the cost of opening and closing four orders, and both books have to be deep enough to carry the size.
+Paste [indicator.pine](strategy/indicator.pine) into TradingView’s Pine Editor, save it and add it to the chart. In Settings → Inputs, replace every default Close source with the corresponding synchronized external plot. The source must return `na` for stale or missing observations.
 
-## The rules
+Bind two signed rates in percentage points per payment, then set both intervals in hours and estimated round-trip cost in percentage points. With A at −0.01 every eight hours, B at 0.06 every four hours and a cost of 0.20, expect 69.35% and long A. The chart projects regular payments. The agent also checks the actual payout calendar.
 
-| | |
+Enable **All external plots are mapped** last. Select the study’s alert condition and use Once Per Bar Close. Recreate alerts after input changes. This Pine v6 indicator calculates a screen from supplied plots. It has no exchange connection and cannot verify orders or settlements. See [TradingView’s source inputs](https://www.tradingview.com/pine-script-docs/concepts/inputs/).
+
+## Files
+
+| File | Purpose |
 | --- | --- |
-| **Watches** | Funding rate, payout interval, 24 hour sign flips, 24 hour volume, open interest, and the order book, per venue, for every perpetual listed on at least two venues. |
-| **Compares** | Every funding rate converted to a per-hour rate, so a 1 hour venue and an 8 hour venue can be read side by side. |
-| **Enters when** | The per-hour gap between two venues, held for one day, annualises to about 25% or more after roughly 0.20% in round-trip costs, and the earning leg has flipped sign fewer than 6 times in 24 hours. |
-| **Long leg** | The venue with the lower or more negative funding rate. |
-| **Short leg** | The venue with the higher funding rate. Same underlying, equal notional. |
-| **Sizes** | From the owner's allocation and risk limits. The strategy carries no size of its own. |
-| **Exits when** | The gap closes or reverses, the legs drift out of balance, the hedge venue degrades, or about seven days have passed. Both legs close together. |
-| **Stands down when** | Any required reading is missing, a price or book is older than 15 minutes, funding history is older than 2 hours, or no second venue lists the same underlying. |
+| [STRATEGY.md](STRATEGY.md) | Full order, recovery and exit procedure |
+| [Rules](strategy/rules.md) | Entry and management checks |
+| [Calculations](strategy/arithmetic.md) | Sizing formulas and worked examples |
+| [Pseudocode](strategy/pseudocode.md) | Decision loop |
+| [Flow chart](strategy/flow.md) and [flow.json](flow.json) | Human and machine-readable flows |
+| [indicator.pine](strategy/indicator.pine) | Pine v6 study with setup and alert notes |
+| [flusso.json](flusso.json) | Community manifest and file paths |
 
-The full directive is in [`STRATEGY.md`](STRATEGY.md). The same rules are written as [pseudocode](strategy/pseudocode.md), as [arithmetic with a worked example](strategy/arithmetic.md), and as a [flow chart](strategy/flow.md).
+## Risks and evidence
 
-## Run it
+Basis can widen while the hedge is open. Each venue applies its own margin rules. A failed leg leaves price exposure and a funding reversal can consume the expected spread.
 
-**With any AI agent.** Give your agent the contents of [`STRATEGY.md`](STRATEGY.md) and access to live market data for the venues above. The prompt names every reading it needs and tells the agent to stop when one is missing.
+This is a **Prompt** listing. The [evidence directory](evidence/) has no verified trading record. All examples are illustrative. Trading can lose capital.
 
-**In Flusso.** Open [Community](https://flusso.stream/community), choose Delta Neutral Funding, and fork it into the Strategy Builder. Your copy starts as a draft. It places no orders until you connect a venue and switch it on, and it trades inside the limits you set on your account.
-
-**With your own AI connected to Flusso.** [Connect your agent](https://flusso.stream/mcp/connect) and ask it to run this strategy. It reads the same market data Flusso does and reports every run, including the ones where it does nothing.
-
-## What is in this repository
-
-| File | What it is |
-| --- | --- |
-| [`STRATEGY.md`](STRATEGY.md) | The prompt. Self-contained, written for an AI agent. |
-| [`strategy/rules.md`](strategy/rules.md) | Every rule in one table. |
-| [`strategy/pseudocode.md`](strategy/pseudocode.md) | The decision loop, line by line. |
-| [`strategy/arithmetic.md`](strategy/arithmetic.md) | The formulas, with a worked example. |
-| [`strategy/flow.md`](strategy/flow.md) | The decision as a flow chart. |
-| [`flow.json`](flow.json) | The same flow chart as data, drawn by Flusso Community. |
-| [`flusso.json`](flusso.json) | The manifest Flusso Community reads to list this repository. |
-| [`evidence/`](evidence/) | Trade records. Empty for now. |
-
-## Evidence
-
-This repository is published at the **Prompt** tier. It contains no trade record, and nothing here is a claim about performance.
-
-When a record is published it will appear in [`evidence/`](evidence/) as a CSV with a signed statement from Flusso beside it, so anyone can check that the file has not been edited since it was exported.
-
-## Risks
-
-- **Funding can reverse.** The gap is not a coupon. A rate that paid you this morning can charge you this afternoon, and the stability check only describes the past day.
-- **The legs are on two exchanges.** A margin call on one leg cannot be met with the profit on the other. A sharp move can liquidate the losing leg while the winning leg sits untouched somewhere else. Keep leverage low and margin spare on both sides.
-- **One leg can fill without the other.** Two exchanges cannot fill atomically. For a moment you may hold a naked directional position. The rule is to close the filled leg at once.
-- **Costs are an estimate.** The 0.20% figure assumes liquid books. In a thin market the real cost of four crossings can erase a week of funding.
-- **Exchange risk is real.** Funds on an exchange are exposed to that exchange. A withdrawal halt on the hedge venue turns a neutral position into a directional one.
-
-This is not investment advice. Trading can lose all of the money you put into it. You decide whether and how to use this strategy, and you are responsible for the orders your agent places.
-
-## Publish your own
-
-Any public repository with the topic `flusso-strategy` and a `flusso.json` at its root is listed in Flusso Community. [Read the publishing guide](https://flusso.stream/how-it-works#community).
-
-## License
-
-[MIT](LICENSE). Use it, change it, and publish what you build.
+[MIT license](LICENSE)
