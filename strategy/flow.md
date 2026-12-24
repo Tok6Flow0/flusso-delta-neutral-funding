@@ -1,5 +1,7 @@
 # Delta Neutral Funding order flow
 
+The [research check](research.md) runs on shortlisted markets. Use available news to find changes, resolve material conflicts against primary evidence and price the order from fresh books. An empty feed leaves coverage unknown.
+
 The [machine-readable flow](../flow.json) includes the market feeds and account inputs. Both legs use the smaller matched exposure after rounding to venue lots.
 
 Auto keeps 10% free on each selected venue and applies the account’s tighter caps. Select exactly one exchange per leg. The two legs must use different exchanges.

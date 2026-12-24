@@ -23,7 +23,7 @@
     {"id":"fresh","kind":"condition","title":"Fresh prices and funding?","group":"screen","detail":["Current data within 60 seconds","Funding history refreshed within 2 hours","Execution books within 30 seconds"]},
     {"id":"stable","kind":"compute","title":"Normalize and check funding","group":"screen","detail":["Divide signed rate by interval in hours","Fewer than six flips per earning leg in 24 hours"]},
     {"id":"pair","kind":"compute","title":"Match the same underlying","group":"decide","detail":["Long the lower hourly rate","Short the higher hourly rate"]},
-    {"id":"hedgeable","kind":"condition","title":"A hedge venue qualifies?","group":"decide"},
+    {"id":"hedgeable","kind":"condition","title":"A hedge venue qualifies?","group":"decide","detail":["Check contract notices and settlement clocks","Exclude uncertain credits and include possible debits"]},
     {"id":"edge","kind":"condition","title":"Net annualized carry at least 25%?","emphasis":"key","group":"decide","detail":["Project one day and check payout times","Use at least 0.20% for round-trip costs"]},
     {"id":"size","kind":"size","title":"Match funded legs at up to 5% each","group":"open","in":["trade","allocation"],"detail":["Keep 10% free per venue and cap A by unused allocation","Size from A, funded depth and lot steps"]},
     {"id":"limits","kind":"risk","title":"Do both legs fit?","group":"open","detail":["Recheck costs, drift, margin and risk limits","Reserve once and submit both limits together"]},

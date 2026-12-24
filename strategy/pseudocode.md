@@ -25,6 +25,12 @@ for each underlying without open or pending exposure:
         gap = short.hourly - long.hourly
         if gap <= 0 or any_earning_leg_flips_24h >= 6: continue
         if thin_volume_and_open_interest_on_either_leg: continue
+        leads = optional_news_once_by_asset_and_venue(pair)
+        terms = verify_both_contracts_and_clocks(pair, leads)
+        if impaired_exit_or_unresolved_change(terms): continue
+        next_24h_scheduled_fraction = scheduled_net(terms, prorate_continuous_once,
+                                                    exclude_uncertain_credits, include_possible_debits)
+        require_fresh_entry_and_exit_depth_after_research(pair)
         A, local = budget(pair.venues)
         N = min(0.05 * A, gross_room / 2, owner_leg_cap, funded_caps(local), depth_caps)
         for size in decreasing_common_lots(N):

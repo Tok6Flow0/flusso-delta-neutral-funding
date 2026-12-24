@@ -1,5 +1,5 @@
 //@version=6
-// Delta Neutral Funding • 2.1.0 companion to STRATEGY.md • MIT
+// Delta Neutral Funding • 2.2.0 companion to STRATEGY.md • MIT
 // Paste into TradingView's Pine Editor, save, and add to a chart.
 // In Settings → Inputs, select every external plot before enabling the study.
 // The initial Close choices are placeholders. Use time-aligned plots that emit
@@ -8,6 +8,8 @@
 // account limits, depth and live fills separately. An alert places no orders.
 // Reprice costs at the smaller matched size when venue capacity changes.
 // Compare hourly funding in the plot and verify actual payout times in the agent.
+// News and notices are checked outside Pine. See research.md.
+// Use the rate per payment. Test continuous accrual and boundary risk separately.
 indicator("Flusso · Delta Neutral Funding", overlay = false, precision = 5)
 bound = input.bool(false, "All external plots are mapped", tooltip = "Leave off until each source uses its named series.")
 

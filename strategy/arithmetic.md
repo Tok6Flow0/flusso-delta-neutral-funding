@@ -11,6 +11,8 @@ qualifies when 365 × d ≥ 0.25
 
 This is a simple annualized hurdle. Funding can change before the next payment. The fraction uses one leg as its denominator, so it is not a return on portfolio equity.
 
+For the scheduled projection, start at the expected entry and end 24 hours later. Add only eligible receipts, subtract possible debits and prorate continuous accrual over the actual time held. Count each boundary once. Recalculate the calendar after a contract change. The [half-hour example](research.md) shows how two clocks can reverse the apparent spread. Keep changes in the basis separate from the funding ledger.
+
 ## Auto sizing
 
 For each selected execution venue start with current spendable funds. Cash already excludes committed money. When the basis is equity, deduct uncovered exposure once. Verify the balance is live, at most 180 seconds old and covers existing reserves. In Paper use the simulated account.

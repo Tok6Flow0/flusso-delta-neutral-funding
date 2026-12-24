@@ -1,5 +1,7 @@
 # Delta Neutral Funding rules
 
+Before sizing, use the [research guide](research.md). Verify both funding schedules and check official changes to each instrument. Exclude uncertain credits, include possible debits and verify available exit liquidity.
+
 | Step | Decision |
 | --- | --- |
 | **Scope** | Same underlying, opposite perpetual positions on different eligible exchanges. |
