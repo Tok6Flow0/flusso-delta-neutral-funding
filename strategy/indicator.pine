@@ -1,0 +1,34 @@
+//@version=6
+// Delta Neutral Funding • companion to STRATEGY.md • MIT
+// Paste into TradingView's Pine Editor, save, and add to a chart.
+// In Settings → Inputs, select every external plot before enabling the study.
+// The initial Close choices are placeholders. Use time-aligned plots that emit
+// na on missing or stale observations. Recreate alerts after changing inputs.
+// This chart computes one screen. The agent checks the full universe, balances,
+// account limits, depth and live fills separately. An alert places no orders.
+indicator("Flusso · Delta Neutral Funding", overlay = false, precision = 5)
+bound = input.bool(false, "All external plots are mapped", tooltip = "Leave off until each source uses its named series.")
+
+// One underlying, two distinct exchanges. Feed percentage points per payout.
+// Example: input 0.06 for 0.06%. Set each interval in hours and update it
+// whenever the exchange changes cadence. Costs cover the four trades together.
+rateA = input.source(close, "A funding (%)")
+rateB = input.source(close, "B funding (%)")
+hoursA = input.float(8.0, "A hours per payment", minval = 0.01)
+hoursB = input.float(4.0, "B hours per payment", minval = 0.01)
+costPct = input.float(0.20, "Round trip (% of one leg)", minval = 0.20, step = 0.01)
+
+// Positive spread means buy A and sell B. Use the absolute gap to compare
+// either orientation with the same annualized hurdle. No compounding.
+gap = rateB / hoursB - rateA / hoursA
+valid = bound and not na(rateA) and not na(rateB)
+annualPct = valid ? (24.0 * math.abs(gap) - costPct) * 365.0 : na
+side = valid and annualPct >= 25.0 ? (gap > 0 ? 1 : -1) : 0
+plot(annualPct, "Simple annualized net (%)", color = color.teal, style = plot.style_linebr)
+hline(25, "Entry hurdle (%)")
+plot(valid ? side : na, "Long A (+1) or B (-1)", display = display.data_window)
+
+// Fire once when the screen qualifies or the orientation changes at bar close.
+// Confirm scheduled payouts, flip counts and matched lots in the agent.
+alertcondition(barstate.isconfirmed and side == 1 and side[1] != 1, "Long A", "Check the long A / short B funding pair.")
+alertcondition(barstate.isconfirmed and side == -1 and side[1] != -1, "Long B", "Check the long B / short A funding pair.")
