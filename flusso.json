@@ -7,6 +7,7 @@
   "markets": [
     "crypto-perpetuals"
   ],
+  "strategyType": "basis_carry",
   "venues": {
     "reads": [
       "gate",
