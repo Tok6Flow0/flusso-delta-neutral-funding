@@ -13,7 +13,7 @@
 
 Perpetuals on two exchanges can pay different funding rates for the same underlying. Buy where hourly funding is lower and sell where it is higher. Test the projected receipts against the cost of four trades, then size both legs to the same exposure.
 
-A rate of 0.04% paid every eight hours is 0.005% per hour. A rate of 0.01% paid hourly is twice as large on the same clock. Always use the instrument’s current payout interval.
+Consider two perpetuals on the same asset. One exchange shows 0.04% every eight hours and the other shows 0.01% every hour. The smaller quote pays twice as much per hour. Even so, the gap earns only 0.12% over a full day at unchanged rates. With a 0.20% minimum round-trip cost, the strategy skips this pair and checks the next one. [See how to verify the payout clocks](strategy/research.md).
 
 ## Trading rules
 
@@ -30,7 +30,7 @@ A rate of 0.04% paid every eight hours is 0.005% per hour. A rate of 0.01% paid 
 
 ## Run the procedure
 
-1. Open [Delta Neutral Funding in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-delta-neutral-funding) and fork version 2.1.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
+1. Open [Delta Neutral Funding in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-delta-neutral-funding) and fork version 2.2.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
 2. Select the account, validate the strategy and choose Auto sizing. Select two funded venues with compatible contracts and reduce-only closes. A comparison feed cannot fund a leg.
 3. Choose the AI runner, cadence and risk limits. Enable the intended mode. In Live, an authorized runner submits qualifying orders. Paper uses simulated balances and fills. Smart Risk can restrict a run to paper or signals.
 4. Check the first receipt for the budget, binding constraint, order state and confirmed fills. Both legs use the smaller matched exposure after rounding to venue lots.
@@ -50,6 +50,7 @@ Enable **All external plots are mapped** last. Select the study’s alert condit
 | File | Purpose |
 | --- | --- |
 | [STRATEGY.md](STRATEGY.md) | Full order, recovery and exit procedure |
+| [Research](strategy/research.md) | Exchange notices, funding schedules and a partial-hour example |
 | [Rules](strategy/rules.md) | Entry and management checks |
 | [Calculations](strategy/arithmetic.md) | Sizing formulas and worked examples |
 | [Pseudocode](strategy/pseudocode.md) | Decision loop |

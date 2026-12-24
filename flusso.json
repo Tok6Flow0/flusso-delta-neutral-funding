@@ -1,9 +1,9 @@
 {
   "schema": "flusso.strategy/v1",
   "name": "Delta Neutral Funding",
-  "summary": "Size matched perpetuals from two funded venues, check net carry and unwind imbalanced fills.",
+  "summary": "Check which payments each leg can earn, then trade a matched perpetual spread when scheduled carry covers four fills and clears the hurdle.",
   "kind": "prompt",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "markets": [
     "crypto-perpetuals"
   ],
