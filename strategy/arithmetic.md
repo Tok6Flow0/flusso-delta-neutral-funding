@@ -1,57 +1,25 @@
-# Delta Neutral Funding: the arithmetic
+# Delta Neutral Funding calculations
 
-## Put every rate on the same clock
+Use signed fractions per payout. Divide by the interval in hours before comparing venues. Express costs relative to one leg, including both trades in and both trades out.
 
-```
-rate_per_hour = funding_rate / payout_interval_hours
-```
-
-A rate of 0.04% paid every 8 hours is 0.005% per hour. A rate of 0.01% paid every hour is 0.010% per hour. The second market pays twice as much, though its headline rate is four times smaller.
-
-## The gap you are paid
-
-A long pays funding when the rate is positive and receives it when the rate is negative. A short is the mirror image. With the long on venue L and the short on venue S:
-
-```
-gap_per_hour = rate_per_hour(S) - rate_per_hour(L)
+```text
+g = short rate / short hours − long rate / long hours
+c = max(0.0020, total estimated round-trip costs / one-leg notional)
+d = min(24 × g, net funding fraction from scheduled payments in 24h) − c
+qualifies when 365 × d ≥ 0.25
 ```
 
-The gap is positive whenever S has the higher rate. Both rates can be positive: you receive the larger one and pay the smaller one.
-
-## What it costs to collect
-
-Four orders cross the book: two to open, two to close.
-
-```
-round_trip_cost ≈ 0.20% of notional
-```
-
-Treat that figure as a floor. A thin book costs more, and the real number comes from walking the book at your size.
-
-## The test
-
-```
-net_one_day = gap_per_hour × 24 − round_trip_cost
-net_apy     = net_one_day × 365
-open only if net_apy ≥ about 25%
-```
-
-Rearranged, the gap has to pay more than about 0.27% a day before the trade is worth opening.
+This is a simple annualized hurdle. Funding can change before the next payment. The fraction uses one leg as its denominator, so it is not a return on portfolio equity.
 
 ## Worked example
 
-These numbers illustrate the arithmetic. They are not a record of any trade.
+| Leg | Funding per payment | Interval | Funding per hour |
+| --- | ---: | ---: | ---: |
+| Long | −0.010% | 8 hours | −0.00125% |
+| Short | +0.060% | 4 hours | +0.01500% |
 
-| | Venue L (long) | Venue S (short) |
-| --- | --- | --- |
-| Funding rate | −0.010% | +0.060% |
-| Payout interval | 8 hours | 4 hours |
-| Rate per hour | −0.00125% | +0.01500% |
+With three long payments and six short payments, the projected gap is 0.39% per day. Subtract the 0.20% cost floor to get 0.19%. Multiplying by 365 gives 69.35%.
 
-```
-gap_per_hour = 0.01500% − (−0.00125%) = 0.01625%
-net_one_day  = 0.01625% × 24 − 0.20%  = 0.19%
-net_apy      = 0.19% × 365            = 69.35%
-```
+With $20,000 unused, the 5% cap is $1,000 per leg. At that size, projected funding is $3.90 and projected costs are $2.00, leaving $1.90 before basis P&L. If the smaller funded book supports only $800, cut both legs to $800 or less, round down to compatible lots and repeat the test.
 
-The pair clears the test. On $10,000 a leg, one day pays about $39.00 in funding against about $20.00 in costs. Once the position is open, the cost of leaving is the same whenever you leave. So the position stays for as long as the gap is still positive, and closes when it is not.
+These examples use hypothetical inputs. See the [order procedure](../STRATEGY.md) and [Bybit’s funding calculation](https://www.bybit.com/en/help-center/article/Funding-fee-calculation).

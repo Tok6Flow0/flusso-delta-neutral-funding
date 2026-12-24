@@ -1,14 +1,13 @@
-# Delta Neutral Funding: the rules
+# Delta Neutral Funding rules
 
-| | |
+| Step | Decision |
 | --- | --- |
-| **Watches** | Funding rate, payout interval, 24 hour sign flips, 24 hour volume, open interest, and the order book, per venue, for every perpetual listed on at least two venues. |
-| **Compares** | Every funding rate converted to a per-hour rate, so a 1 hour venue and an 8 hour venue can be read side by side. |
-| **Enters when** | The per-hour gap between two venues, held for one day, annualises to about 25% or more after roughly 0.20% in round-trip costs, and the earning leg has flipped sign fewer than 6 times in 24 hours. |
-| **Long leg** | The venue with the lower or more negative funding rate. |
-| **Short leg** | The venue with the higher funding rate. Same underlying, equal notional. |
-| **Sizes** | From the owner's allocation and risk limits. The strategy carries no size of its own. |
-| **Exits when** | The gap closes or reverses, the legs drift out of balance, the hedge venue degrades, or about seven days have passed. Both legs close together. |
-| **Stands down when** | Any required reading is missing, a price or book is older than 15 minutes, funding history is older than 2 hours, or no second venue lists the same underlying. |
+| **Scope** | Same underlying, opposite perpetual positions on different eligible exchanges. |
+| **Screen** | Check hourly funding, scheduled payments, sign changes, volume, open interest and depth. Require fewer than six flips per earning leg in 24 hours. |
+| **Entry** | Require a simple annualized net one-day projection of at least 25%, using a round-trip cost floor of 0.20% of one leg. Rank by net carry. |
+| **Size** | Cap each leg at 5% of unused strategy allocation. Reduce both to match exposure within funded depth, lot sizes and risk limits. |
+| **Orders** | Submit the low-rate buy and high-rate sell together as independent limit orders. |
+| **Mismatch** | Cancel remaining quantities. Close unmatched exposure reduce-only immediately. Unwind both if a smaller valid hedge cannot be formed. |
+| **Exit** | Close both on a nonpositive gap, excess drift, venue degradation, a required risk exit or seven days from first fill. |
 
-These rules summarize [`STRATEGY.md`](../STRATEGY.md). Where the two differ, the prompt is the authority.
+Use the [full procedure](../STRATEGY.md) for data age, sizing, retries and reconciliation. The [worked example](arithmetic.md) uses hypothetical inputs.
