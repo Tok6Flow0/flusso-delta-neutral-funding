@@ -22,16 +22,20 @@ A rate of 0.04% paid every eight hours is 0.005% per hour. A rate of 0.01% paid 
 | **Scope** | Same underlying, opposite perpetual positions on different eligible exchanges. |
 | **Screen** | Check hourly funding, scheduled payments, sign changes, volume, open interest and depth. Require fewer than six flips per earning leg in 24 hours. |
 | **Entry** | Require a simple annualized net one-day projection of at least 25%, using a round-trip cost floor of 0.20% of one leg. Rank by net carry. |
-| **Size** | Cap each leg at 5% of unused strategy allocation. Reduce both to match exposure within funded depth, lot sizes and risk limits. |
+| **Auto** | Keep 10% of spendable funds free on each selected venue. Sum the remaining amounts and apply any smaller unused allocation to get A. |
+| **Size** | Cap each leg at 5% of A. Reduce both to match exposure within funded depth, lot sizes and risk limits. |
 | **Orders** | Submit the low-rate buy and high-rate sell together as independent limit orders. |
 | **Mismatch** | Cancel remaining quantities. Close unmatched exposure reduce-only immediately. Unwind both if a smaller valid hedge cannot be formed. |
 | **Exit** | Close both on a nonpositive gap, excess drift, venue degradation, a required risk exit or seven days from first fill. |
 
 ## Run the procedure
 
-1. Open [Delta Neutral Funding in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-delta-neutral-funding) and fork version 2.0.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
-2. Select the account and execution mode. Confirm the strategy allocation, venue permissions, cadence and risk limits. Validate the draft and check the runner supports both legs and reduce-only closes.
-3. On a qualifying run, check the order receipt against actual fills. The procedure uses the active execution route. Loading the document leaves account permissions unchanged.
+1. Open [Delta Neutral Funding in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-delta-neutral-funding) and fork version 2.1.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
+2. Select the account, validate the strategy and choose Auto sizing. Select two funded venues with compatible contracts and reduce-only closes. A comparison feed cannot fund a leg.
+3. Choose the AI runner, cadence and risk limits. Enable the intended mode. In Live, an authorized runner submits qualifying orders. Paper uses simulated balances and fills. Smart Risk can restrict a run to paper or signals.
+4. Check the first receipt for the budget, binding constraint, order state and confirmed fills. Both legs use the smaller matched exposure after rounding to venue lots.
+
+Auto uses the current account’s spendable funds when no strategy allocation is assigned. An explicit zero cap stops new entries. A failed balance or policy read is a blocker. [See the calculations](strategy/arithmetic.md) for a worked example.
 
 ## TradingView
 

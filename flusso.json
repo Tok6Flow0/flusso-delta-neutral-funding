@@ -1,9 +1,9 @@
 {
   "schema": "flusso.strategy/v1",
   "name": "Delta Neutral Funding",
-  "summary": "Trade equal-notional perpetuals on two exchanges when the funding spread clears round-trip costs.",
+  "summary": "Size matched perpetuals from two funded venues, check net carry and unwind imbalanced fills.",
   "kind": "prompt",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "markets": [
     "crypto-perpetuals"
   ],
